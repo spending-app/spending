@@ -184,6 +184,14 @@ test("categoryFor: keywords only match at the start of a word", () => {
   assert.equal(cat("SOMETHINGPHO STORE"), "Uncategorized");
 });
 
+test("categoryFor: Tesla is Car, except Supercharging and Tesla Insurance (rule order matters)", () => {
+  const r = rules(), cat = d => E.categoryFor({description: d, amount: -1, bank_category: ""}, E.merchantFor(d, r), r);
+  assert.equal(cat("TESLA INC"), "Car");
+  assert.equal(cat("TESLA SUBSCRIPTION US"), "Car");
+  assert.equal(cat("TESLA SUPERCHARGER US"), "Transport & Gas");
+  assert.equal(cat("TESLA INSURANCE SVCS"), "Insurance");
+});
+
 // ---------------------------------------------------------------- compute: IDs, dedupe, overrides
 
 const AMEX = csv(["Date,Description,Amount", "01/20/2026,NETFLIX.COM,19.18", "01/10/2026,AUTOPAY PAYMENT - THANK YOU,-19.18"]);

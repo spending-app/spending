@@ -339,9 +339,23 @@ const DEFAULT_RULES = {
         "sewer"
       ]
     },
+    // Tesla charges are Car (below), except charging and Tesla Insurance, which must match first.
+    {
+      "category": "Transport & Gas",
+      "keywords": [
+        "supercharger"
+      ]
+    },
+    {
+      "category": "Insurance",
+      "keywords": [
+        "tesla insurance"
+      ]
+    },
     {
       "category": "Car",
       "keywords": [
+        "tesla",
         "car was",
         "carwash",
         "auto spa",
