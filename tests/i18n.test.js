@@ -43,3 +43,10 @@ test("i18n: every default category has a Chinese name and description", () => {
   const names = Object.values(zh.categories);
   assert.equal(new Set(names).size, names.length, "two categories share a Chinese name");
 });
+
+test("i18n: nothing in index.html declares its own t, which would hide the translation function", () => {
+  // A local `const t = …` once made saving a merchant's category fail with "t is not a function".
+  const decls = html.split("\n").map((l, i) => [i + 1, l.trim()]).filter(([, l]) => /\b(const|let|var|function)\s+t\b/.test(l));
+  assert.equal(decls.length, 1, "only the translation function itself: " + JSON.stringify(decls));
+  assert.match(decls[0][1], /^function t\(en,/);
+});

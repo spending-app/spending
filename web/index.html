@@ -291,7 +291,7 @@ const Store = {
   },
   set(k, v){
     if (!this.db){ this.mem[k] = v; return Promise.resolve(); }
-    return new Promise((res, rej) => { const t = this.db.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); });
+    return new Promise((res, rej) => { const tr = this.db.transaction("kv", "readwrite"); tr.objectStore("kv").put(v, k); tr.oncomplete = () => res(); tr.onerror = () => rej(tr.error); });
   },
 };
 async function persist(){ await Store.set("files", FILES); await Store.set("user", USER); }
@@ -525,18 +525,18 @@ $("#brk").addEventListener("change", e => {
   saveMerchant(merchant, cat);
 });
 function recategorize(id, category, scope){
-  const t = DATA.transactions.find(x => x.id === id);
-  if (!t) return null;
+  const tx = DATA.transactions.find(x => x.id === id);  // not "t": that's the translation function
+  if (!tx) return null;
   if (scope === "merchant"){  // a saved rule: applies to this merchant's future statements too
-    USER.merchant_overrides[t.merchant] = category;
+    USER.merchant_overrides[tx.merchant] = category;
     delete USER.transaction_overrides[id];
   } else USER.transaction_overrides[id] = category;  // just this one (ids are stable across re-imports)
-  return t;
+  return tx;
 }
 async function saveMerchant(merchant, category){
-  const t = DATA.transactions.find(x => x.merchant === merchant);
-  if (!t) return;
-  recategorize(t.id, category, "merchant");
+  const tx = DATA.transactions.find(x => x.merchant === merchant);
+  if (!tx) return;
+  recategorize(tx.id, category, "merchant");
   await persist();
   toast(t("All “{merchant}” → {category} (saved as a rule)", {merchant, category: catLabel(category)}));
   load();
