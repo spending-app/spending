@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Getting your CSV · Spending</title>
+<style>
+:root{
+  color-scheme:light;
+  --surface-0:#f4f4f2; --surface-1:#fcfcfb; --border:#e3e2de;
+  --text-primary:#0b0b0b; --text-secondary:#52514e; --text-muted:#7a7974;
+  --accent:#2a78d6; --hover:#f0f4fb; --good:#008300;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    color-scheme:dark;
+    --surface-0:#121211; --surface-1:#1a1a19; --border:#2e2e2c;
+    --text-primary:#f0efec; --text-secondary:#c3c2b7; --text-muted:#8f8e88;
+    --accent:#3987e5; --hover:#22262d; --good:#0ca30c;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--surface-0);color:var(--text-primary)}
+.wrap{max-width:760px;margin:0 auto;padding:16px 20px 48px}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.top .spacer{flex:1}
+a{color:var(--accent)}
+button{font:inherit;color:inherit;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:4px 10px;cursor:pointer}
+button:hover{background:var(--hover)}
+h1{font-size:24px;margin:12px 0 6px}
+.lead{color:var(--text-secondary);margin:0 0 16px}
+nav.jump{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 18px}
+nav.jump a{text-decoration:none;border:1px solid var(--border);background:var(--surface-1);border-radius:999px;padding:3px 12px;font-size:13px}
+nav.jump a:hover{background:var(--hover)}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:12px;scroll-margin-top:12px}
+.card h2{font-size:17px;margin:0 0 8px}
+.card ol{margin:0;padding-left:22px}
+.card li{margin:3px 0}
+.note{color:var(--text-secondary);font-size:13.5px;margin:10px 0 0}
+.check{border-left:3px solid #d08b00;padding-left:10px}
+.pill{display:inline-block;vertical-align:2px;margin-left:6px;font-size:11.5px;font-weight:500;line-height:1.5;padding:0 8px;border-radius:999px;border:1px solid var(--border);color:var(--text-muted)}
+.pill.ok{color:var(--good);border-color:currentColor}
+b.ui{font-weight:600;background:var(--hover);border-radius:4px;padding:0 4px}
+.tips li{margin:4px 0}
+.foot{color:var(--text-muted);font-size:13px;margin-top:20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a href="./" id="back">← Spending</a>
+    <span class="spacer"></span>
+    <button type="button" id="langBtn">中文</button>
+  </div>
+
+  <!-- English -->
+  <main data-lang="en">
+    <h1>Getting your transactions as a CSV file</h1>
+    <p class="lead">Every bank below lets you download your card or account activity as a CSV file from its website. Use a computer: the banks' phone apps mostly can't do it (Apple Card is the exception). Then drop the files on Spending.</p>
+    <nav class="jump"><a href="#chase">Chase</a><a href="#amex">American Express</a><a href="#discover">Discover</a><a href="#bofa">Bank of America</a><a href="#bilt">Bilt</a><a href="#apple">Apple Card</a><a href="#wells">Wells Fargo</a><a href="#capone">Capital One</a><a href="#citi">Citi</a><a href="#other">Other banks</a></nav>
+
+    <section class="card" id="chase"><h2>Chase <span class="pill ok">Verified Nov 30, 2026</span></h2><ol>
+      <li>Sign in at chase.com and click the card or account.</li>
+      <li>Above the list of transactions, click the download icon (an arrow pointing down).</li>
+      <li>For <b class="ui">File type</b>, choose <b class="ui">Spreadsheet (Excel, CSV)</b>.</li>
+      <li>Pick a date range under <b class="ui">Activity</b>, then click <b class="ui">Download</b>.</li>
+    </ol></section>
+
+    <section class="card" id="amex"><h2>American Express <span class="pill ok">Verified Nov 30, 2026</span></h2><ol>
+      <li>Sign in at americanexpress.com and open <b class="ui">Statements &amp; Activity</b>.</li>
+      <li>Choose a statement period, or set a custom date range.</li>
+      <li>Click <b class="ui">Download</b> (the arrow icon by the transactions) and choose <b class="ui">CSV</b>.</li>
+    </ol>
+    <p class="note">Amex lists charges as positive amounts; Spending recognizes Amex files and flips them for you.</p></section>
+
+    <section class="card" id="discover"><h2>Discover <span class="pill ok">Verified Nov 30, 2026</span></h2><ol>
+      <li>Sign in at discover.com and open <b class="ui">Activity &amp; Statements</b> (all activity).</li>
+      <li>Choose the statement period or date range you want.</li>
+      <li>Click <b class="ui">Download</b> above the transactions, choose <b class="ui">CSV</b>, and download.</li>
+    </ol>
+    <p class="note">A Discover card and a Discover bank account are downloaded separately.</p></section>
+
+    <section class="card" id="bofa"><h2>Bank of America <span class="pill">Unverified</span></h2><ol>
+      <li>Sign in at bankofamerica.com and click the checking, savings or credit card account.</li>
+      <li>Click <b class="ui">Download</b> above the list of transactions.</li>
+      <li>Pick a statement period, or a custom range.</li>
+      <li>For <b class="ui">File type</b>, choose <b class="ui">Microsoft Excel Format</b> (this is a .csv file), then <b class="ui">Download transactions</b>.</li>
+    </ol>
+    <p class="note">For credit cards, Bank of America offers about the last 12 months.</p></section>
+
+    <section class="card" id="bilt"><h2>Bilt <span class="pill">Unverified</span></h2>
+    <p style="margin:0 0 6px">Bilt cards issued since February 2026 are run by Cardless.</p><ol>
+      <li>Sign in to your Bilt card account on the web and open <b class="ui">Statements</b>.</li>
+      <li>Choose a statement month and click <b class="ui">Export transactions</b> to get a CSV.</li>
+      <li>In the app: <b class="ui">Account</b> → <b class="ui">Monthly activity</b> → <b class="ui">Export transactions</b>.</li>
+    </ol>
+    <p class="note check">Bilt's export is new and its menus have been changing. If you don't see <b>Export transactions</b>, ask Bilt support whether it's available for your card yet. Older Bilt Mastercard history (issued by Wells Fargo before 2026) downloads like <a href="#wells">Wells Fargo</a>.</p></section>
+
+    <section class="card" id="apple"><h2>Apple Card <span class="pill ok">Verified Nov 30, 2026</span></h2><ol>
+      <li>On your iPhone, open the Wallet app and tap Apple Card.</li>
+      <li>Tap <b class="ui">Card Balances</b>, then <b class="ui">Export Transactions</b>.</li>
+      <li>Choose a date range, pick <b class="ui">CSV</b> as the file format, and export. Save or AirDrop the file to your computer.</li>
+    </ol></section>
+
+    <section class="card" id="wells"><h2>Wells Fargo <span class="pill">Unverified</span></h2><ol>
+      <li>Sign in at wellsfargo.com and open the account's activity.</li>
+      <li>Choose <b class="ui">Download Account Activity</b>, then the account and date range.</li>
+      <li>For the format, choose <b class="ui">Comma Delimited</b> and download.</li>
+    </ol>
+    <p class="note">Wells Fargo files have no column names, so the first time Spending asks which column is the date, description and amount. It remembers your answer for later files.</p></section>
+
+    <section class="card" id="capone"><h2>Capital One <span class="pill">Unverified</span></h2><ol>
+      <li>Sign in at capitalone.com and open the card or account.</li>
+      <li>Click <b class="ui">View More Transactions</b>, then <b class="ui">Download Transactions</b>.</li>
+      <li>Choose <b class="ui">CSV</b> and a date range, then download.</li>
+    </ol></section>
+
+    <section class="card" id="citi"><h2>Citi <span class="pill">Unverified</span></h2><ol>
+      <li>Sign in at citi.com and open the card's activity.</li>
+      <li>Click <b class="ui">Download</b> above the transactions.</li>
+      <li>Choose <b class="ui">CSV</b> and a time period, then download.</li>
+    </ol></section>
+
+    <section class="card" id="other"><h2>Other banks and tips</h2><ul class="tips">
+      <li>Look near the transaction list for <b>Download</b>, <b>Export</b> or a ⤓ icon. Pick <b>CSV</b>, sometimes called “Comma delimited”, “Spreadsheet” or “Excel (.csv)”.</li>
+      <li>PDF statements don't work, and neither do Quicken (QFX/OFX) or QuickBooks (QBO) files.</li>
+      <li>If Spending doesn't recognize a file's layout, it asks once which column is which and remembers it.</li>
+      <li>Download as much history as the bank allows. Overlapping files are fine: a transaction that appears in two files is counted once.</li>
+      <li>Add one file per card or account. The file name becomes the account name: “chase_card.csv” shows as chase_card.</li>
+    </ul></section>
+
+    <p class="foot">Banks rename their menus from time to time; each bank shows when its steps were last checked by hand. If something here is out of date, please <a href="https://github.com/spending-app/spending/issues">open an issue</a>.</p>
+  </main>
+
+  <!-- 中文 -->
+  <main data-lang="zh" hidden>
+    <h1>如何下载 CSV 格式的交易记录</h1>
+    <p class="lead">下面这些银行都可以在官网上把信用卡或账户的交易记录下载成 CSV 文件。请用电脑操作：大多数银行的手机 App 不支持下载（Apple Card 例外）。下载后把文件拖进 Spending 就行。</p>
+    <nav class="jump"><a href="#zh-chase">Chase</a><a href="#zh-amex">American Express</a><a href="#zh-discover">Discover</a><a href="#zh-bofa">Bank of America</a><a href="#zh-bilt">Bilt</a><a href="#zh-apple">Apple Card</a><a href="#zh-wells">Wells Fargo</a><a href="#zh-capone">Capital One</a><a href="#zh-citi">Citi</a><a href="#zh-other">其他银行</a></nav>
+
+    <section class="card" id="zh-chase"><h2>Chase <span class="pill ok">2026年11月30日验证</span></h2><ol>
+      <li>登录 chase.com，点进要下载的信用卡或账户。</li>
+      <li>在交易列表上方点下载图标（向下的箭头）。</li>
+      <li><b class="ui">File type</b> 选 <b class="ui">Spreadsheet (Excel, CSV)</b>。</li>
+      <li>在 <b class="ui">Activity</b> 里选日期范围，然后点 <b class="ui">Download</b>。</li>
+    </ol></section>
+
+    <section class="card" id="zh-amex"><h2>American Express <span class="pill ok">2026年11月30日验证</span></h2><ol>
+      <li>登录 americanexpress.com，打开 <b class="ui">Statements &amp; Activity</b>。</li>
+      <li>选一个账单周期，或自定义日期范围。</li>
+      <li>点交易旁边的 <b class="ui">Download</b>（箭头图标），选 <b class="ui">CSV</b>。</li>
+    </ol>
+    <p class="note">Amex 的文件里消费是正数，Spending 能识别 Amex 的文件并自动转换正负号。</p></section>
+
+    <section class="card" id="zh-discover"><h2>Discover <span class="pill ok">2026年11月30日验证</span></h2><ol>
+      <li>登录 discover.com，打开 <b class="ui">Activity &amp; Statements</b>（全部交易）。</li>
+      <li>选要下载的账单周期或日期范围。</li>
+      <li>点交易上方的 <b class="ui">Download</b>，选 <b class="ui">CSV</b> 后下载。</li>
+    </ol>
+    <p class="note">Discover 信用卡和 Discover 银行账户要分别下载。</p></section>
+
+    <section class="card" id="zh-bofa"><h2>Bank of America <span class="pill">未验证</span></h2><ol>
+      <li>登录 bankofamerica.com，点进支票、储蓄或信用卡账户。</li>
+      <li>点交易列表上方的 <b class="ui">Download</b>。</li>
+      <li>选一个账单周期，或自定义日期范围。</li>
+      <li><b class="ui">File type</b> 选 <b class="ui">Microsoft Excel Format</b>（其实就是 .csv 文件），然后点 <b class="ui">Download transactions</b>。</li>
+    </ol>
+    <p class="note">信用卡大约只能下载最近 12 个月。</p></section>
+
+    <section class="card" id="zh-bilt"><h2>Bilt <span class="pill">未验证</span></h2>
+    <p style="margin:0 0 6px">2026 年 2 月以后发的 Bilt 卡由 Cardless 管理。</p><ol>
+      <li>在网页上登录 Bilt 卡账户，打开 <b class="ui">Statements</b>。</li>
+      <li>选一个月的账单，点 <b class="ui">Export transactions</b> 下载 CSV。</li>
+      <li>在 App 里：<b class="ui">Account</b> → <b class="ui">Monthly activity</b> → <b class="ui">Export transactions</b>。</li>
+    </ol>
+    <p class="note check">Bilt 的导出功能刚上线不久，菜单一直在变。如果找不到 <b>Export transactions</b>，可以问问 Bilt 客服你的卡现在能不能导出。2026 年以前由 Wells Fargo 发行的旧 Bilt Mastercard，历史记录按 <a href="#zh-wells">Wells Fargo</a> 的方法下载。</p></section>
+
+    <section class="card" id="zh-apple"><h2>Apple Card <span class="pill ok">2026年11月30日验证</span></h2><ol>
+      <li>在 iPhone 上打开“钱包”App，点 Apple Card。</li>
+      <li>点 <b class="ui">卡片余额</b>，再点 <b class="ui">导出交易</b>。</li>
+      <li>选日期范围，文件格式选 <b class="ui">CSV</b>，然后导出。把文件存下来或隔空投送到电脑。</li>
+    </ol></section>
+
+    <section class="card" id="zh-wells"><h2>Wells Fargo <span class="pill">未验证</span></h2><ol>
+      <li>登录 wellsfargo.com，打开账户的交易记录。</li>
+      <li>选 <b class="ui">Download Account Activity</b>，再选账户和日期范围。</li>
+      <li>格式选 <b class="ui">Comma Delimited</b>，然后下载。</li>
+    </ol>
+    <p class="note">Wells Fargo 的文件没有列名，所以第一次导入时 Spending 会问你哪一列是日期、描述和金额，以后的文件会自动记住。</p></section>
+
+    <section class="card" id="zh-capone"><h2>Capital One <span class="pill">未验证</span></h2><ol>
+      <li>登录 capitalone.com，打开信用卡或账户。</li>
+      <li>点 <b class="ui">View More Transactions</b>，再点 <b class="ui">Download Transactions</b>。</li>
+      <li>选 <b class="ui">CSV</b> 和日期范围，然后下载。</li>
+    </ol></section>
+
+    <section class="card" id="zh-citi"><h2>Citi <span class="pill">未验证</span></h2><ol>
+      <li>登录 citi.com，打开信用卡的交易记录。</li>
+      <li>点交易上方的 <b class="ui">Download</b>。</li>
+      <li>选 <b class="ui">CSV</b> 和时间段，然后下载。</li>
+    </ol></section>
+
+    <section class="card" id="zh-other"><h2>其他银行和小贴士</h2><ul class="tips">
+      <li>在交易列表附近找 <b>Download</b>、<b>Export</b> 或 ⤓ 图标。格式选 <b>CSV</b>，有时叫“Comma delimited”、“Spreadsheet”或“Excel (.csv)”。</li>
+      <li>PDF 账单不行，Quicken（QFX/OFX）和 QuickBooks（QBO）文件也不行。</li>
+      <li>如果 Spending 认不出文件的格式，会问你一次哪一列是什么，并记住。</li>
+      <li>银行允许下载多久就下载多久。文件之间日期重叠也没关系：同一笔交易出现在两个文件里只算一次。</li>
+      <li>每张卡或每个账户一个文件。文件名会作为账户名，比如“chase_card.csv”会显示成 chase_card。</li>
+    </ul></section>
+
+    <p class="foot">银行时不时会改菜单名称，每家银行旁边标出了步骤最近一次实际确认的日期。如果发现过时了，欢迎在 <a href="https://github.com/spending-app/spending/issues">GitHub</a> 上提 issue。</p>
+  </main>
+</div>
+<script>
+let lang = "";
+try { lang = localStorage.getItem("lang") || ""; } catch {}
+if (!["en", "zh"].includes(lang)) lang = (navigator.languages || [navigator.language || ""]).some(l => /^zh\b/i.test(l)) ? "zh" : "en";
+function show(){
+  document.querySelectorAll("main[data-lang]").forEach(m => m.hidden = m.dataset.lang !== lang);
+  document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+  document.title = lang === "zh" ? "如何下载 CSV · Spending" : "Getting your CSV · Spending";
+  document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中文";
+  document.getElementById("back").textContent = lang === "zh" ? "← 返回 Spending" : "← Spending";
+}
+document.getElementById("langBtn").onclick = () => {
+  lang = lang === "zh" ? "en" : "zh";
+  try { localStorage.setItem("lang", lang); } catch {}
+  // keep the reader on the same bank
+  const h = location.hash.replace(/^#(zh-)?/, "");
+  show();
+  if (h) location.hash = (lang === "zh" ? "zh-" : "") + h;
+};
+// a link to #chase in Chinese mode (or #zh-chase in English) goes to the shown language's section
+const h = location.hash.replace(/^#(zh-)?/, "");
+show();
+if (h) location.replace("#" + (lang === "zh" ? "zh-" : "") + h);
+</script>
+</body>
+</html>

@@ -50,3 +50,14 @@ test("i18n: nothing in index.html declares its own t, which would hide the trans
   assert.equal(decls.length, 1, "only the translation function itself: " + JSON.stringify(decls));
   assert.match(decls[0][1], /^function t\(en,/);
 });
+
+test("help page: English and Chinese cover the same banks, with the app's security policy", () => {
+  const help = fs.readFileSync(path.join(__dirname, "../web/help.html"), "utf8");
+  const ids = lang => [...help.split(`<main data-lang="${lang}"`)[1].split("</main>")[0].matchAll(/<section[^>]* id="([^"]+)"/g)].map(m => m[1]);
+  const en = ids("en"), zh = ids("zh");
+  for (const bank of ["chase", "amex", "discover", "bofa", "bilt"]) assert.ok(en.includes(bank), bank);
+  assert.deepEqual(zh, en.map(id => "zh-" + id));
+  for (const id of [...en, ...zh]) assert.ok(help.includes(`href="#${id}"`), `no link to #${id}`);
+  const csp = s => s.match(/Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.equal(csp(help), csp(html));
+});
