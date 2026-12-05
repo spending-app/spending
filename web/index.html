@@ -231,7 +231,7 @@ td.date{white-space:nowrap}
     <label for="mCat" data-i18n="mCatL">Bank's category <span class="hint">(optional)</span></label><select id="mCat"></select>
   </div>
   <div class="hint" id="mapCount"></div>
-  <div class="prev"><table><thead><tr><th data-i18n="prevDate">Date</th><th data-i18n="prevDesc">Description</th><th class="num" data-i18n="prevAmount">Amount</th></tr></thead><tbody id="mapPrev"></tbody></table></div>
+  <div class="prev"><table><thead><tr><th data-i18n="prevDate">Date</th><th data-i18n="prevMerchant">Merchant</th><th class="wide" data-i18n="prevDesc">Description</th><th class="num" data-i18n="prevAmount">Amount</th></tr></thead><tbody id="mapPrev"></tbody></table></div>
   <div class="hint" data-i18n="mapHint">Spending should come out negative and money coming in positive. Files with this same layout will be read this way automatically from now on.</div>
   <div class="dlgbar"><button id="mapSkip" type="button">Skip this file</button><button id="mapOk" class="primary" type="button">Import</button></div>
 </dialog>
@@ -665,6 +665,7 @@ function askMap(name, text, start, editing){
   const dlg = $("#mapDlg"), rows = Engine.guessMap(text).rows;
   const ncol = Math.max(1, ...rows.slice(0, 50).map(r => r.length));
   const autoOK = editing && readsOK(text, undefined);
+  const rules = Engine.buildRules(DEFAULT_RULES, USER);  // to show the merchant name each description becomes
   $("#mapIntro").innerHTML = editing
     ? t("Pick which column holds what in <b>{file}</b>. Use this if dates, descriptions or amounts came out wrong.", {file: esc(name)})
     : t("We couldn't recognize the layout of <b>{file}</b>. Tell us once which column holds what.", {file: esc(name)});
@@ -693,7 +694,8 @@ function askMap(name, text, start, editing){
     let txs = [], err = "";
     try { txs = Engine.readCSV(text, get()); } catch (e){ err = e.message; }
     $("#mapCount").innerHTML = err ? `<span class="err">⚠ ${esc(t(err))}</span>` : t("{n} transactions found. The first few:", {n: txs.length.toLocaleString()});
-    $("#mapPrev").innerHTML = txs.slice(0, 8).map(t => `<tr><td>${t.date}</td><td>${esc(t.description)}</td>`
+    $("#mapPrev").innerHTML = txs.slice(0, 8).map(t => `<tr><td>${t.date}</td><td>${esc(Engine.merchantFor(t.description, rules))}</td>`
+      + `<td class="desc wide">${esc(t.description)}</td>`
       + `<td class="num ${t.amount > 0 ? "pos" : ""}">${t.amount > 0 ? "+" : ""}${fmt2(t.amount)}</td></tr>`).join("");
     $("#mapOk").disabled = !!err;
   };

@@ -41,7 +41,7 @@ const I18N = {
       mModeOne: "同一列里", mModeTwo: "分开的支出列和收入列",
       mAmountL: "金额", mSignL: "消费显示为", mSignNeg: "负数（−12.34）", mSignPos: "正数（12.34）",
       mDebitL: "支出", mCreditL: "收入", mCatL: "银行的类别 <span class=\"hint\">（可选）</span>",
-      prevDate: "日期", prevDesc: "描述", prevAmount: "金额",
+      prevDate: "日期", prevMerchant: "商家", prevDesc: "描述", prevAmount: "金额",
       mapHint: "消费应该显示为负数，收入为正数。以后同样格式的文件会自动按这个方式读取。",
       drop: "拖入 CSV 文件即可添加",
     },
