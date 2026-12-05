@@ -113,9 +113,9 @@ td.date{white-space:nowrap}
 .prev td:first-child,.prev td.num{white-space:nowrap}
 .dlgbar{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}
 .err{color:var(--bad)}
-@media (max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}
-  /* narrow: title + buttons on the first row, date/account controls on their own row below */
-  #rangeCtl{order:3;flex-basis:100%}}
+/* below the width the whole top bar needs on one line: title + buttons on the first row, date/account controls below */
+@media (max-width:1180px){#rangeCtl{order:3;flex-basis:100%}}
+@media (max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
 @media (max-width:480px){.wide{display:none}
   /* phones: give the bars room, and hide the bar and % next to the merchant category picker */
   .row{grid-template-columns:minmax(0,40%) 1fr 72px 36px}
