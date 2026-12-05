@@ -300,7 +300,8 @@ const Engine = (() => {
   }
 
   function accountFromName(name){
-    const stem = name.replace(/\.[^.]*$/, "") || name;
+    // " (2)" is added to a repeated file name (by the browser, or by Spending): still the same account
+    const stem = name.replace(/\.[^.]*$/, "").replace(/\s*\(\d+\)$/, "") || name;
     const m = /^(.+?)\s+transactions\s+\w.*$/i.exec(stem);  // Apple: "<Card> Transactions <date> - <date>"
     if (m) return m[1];
     return stem.replace(/[_-]?\d{4,}.*$/, "") || stem;  // "Chase_CFU_Activity_20261120" -> "Chase_CFU_Activity"

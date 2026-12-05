@@ -31,6 +31,7 @@ select,input,button{font:inherit;color:inherit;background:var(--surface-1);borde
 button{cursor:pointer} button:hover{background:var(--hover)}
 button.on{border-color:var(--series-1);color:var(--series-1)}
 .spacer{flex:1}
+.actions{flex:1;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}  /* wraps right-aligned on phones */
 .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
 .card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
 .kpi.click{cursor:pointer} .kpi.click:hover{background:var(--hover)}
@@ -50,7 +51,7 @@ button.on{border-color:var(--series-1);color:var(--series-1)}
 .row .amt{text-align:right;font-variant-numeric:tabular-nums}
 .row .pct{text-align:right;color:var(--text-muted);font-size:12px}
 .row.catpick{grid-template-columns:120px 1fr 70px 36px 150px}
-#filesList .row{grid-template-columns:minmax(0,1fr) 0 60px auto;cursor:default}
+#filesList .row{grid-template-columns:minmax(0,1fr) 0 auto auto;cursor:default}
 #filesList .row button{padding:2px 8px;font-size:12px}
 .row.catpick select,.row.catpick input{font-size:12px;padding:2px 4px;max-width:150px;cursor:auto}
 .row.nodrill{cursor:default}
@@ -73,7 +74,8 @@ td select{padding:2px 4px;font-size:13px;max-width:160px}
 .banner.warn{border-color:var(--bad)}
 .banner a{color:var(--series-1)}
 .welcome{max-width:640px;margin:40px auto;padding:24px 28px}
-.welcome h1{font-size:22px;margin-bottom:10px}
+.welcome h2{font-size:22px;margin:0 0 10px}
+.welcome a{color:var(--series-1)}
 .welcome ol{padding-left:20px;line-height:1.6}
 a.btn{color:inherit;text-decoration:none;background:var(--surface-1);border:1px solid var(--border);border-radius:6px;padding:5px 8px}
 a.btn:hover{background:var(--hover)}
@@ -86,6 +88,12 @@ button.primary:hover{background:var(--series-1);filter:brightness(1.08)}
 .verify ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
 .verify li{margin-bottom:4px}
 .verify a{color:var(--series-1)}
+/* once there's data the privacy note shrinks to one line; the full version is on the welcome screen */
+#localShort{display:none}
+.local.compact #localIntro{display:none} .local.compact #localShort{display:inline}
+.local.compact>span{display:flex;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.local.compact .verify{margin-top:0} .local.compact .verify[open]{flex-basis:100%}
+#toast button{margin-left:10px;padding:1px 8px;color:inherit;background:transparent;border-color:currentColor}
 /* recurring charges */
 #recur table td,#recur table th{padding:6px}
 #recur tbody tr{cursor:pointer} #recur tbody tr:hover{background:var(--hover)}
@@ -95,9 +103,11 @@ tr.ended td{color:var(--text-muted)}
 /* "which column is which" dialog */
 dialog{border:1px solid var(--border);border-radius:12px;background:var(--surface-1);color:var(--text-primary);padding:18px 20px;width:min(760px,calc(100vw - 32px));max-height:calc(100vh - 32px)}
 dialog::backdrop{background:rgba(0,0,0,.45)}
-.mapgrid{display:grid;grid-template-columns:max-content 1fr;gap:8px 12px;align-items:center;margin:12px 0}
+.mapgrid{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 12px;align-items:center;margin:12px 0}
 .mapgrid label{color:var(--text-secondary)}
-.mapgrid select{max-width:100%}
+.mapgrid select{width:100%}
+td.date{white-space:nowrap}
+.grid2>*{min-width:0}
 .prev{overflow:auto;max-height:220px;border:1px solid var(--border);border-radius:8px;margin:8px 0}
 .prev td{font-size:12px;padding:4px 8px}
 .prev td:first-child,.prev td.num{white-space:nowrap}
@@ -106,7 +116,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 @media (max-width:800px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}
   /* narrow: title + buttons on the first row, date/account controls on their own row below */
   #rangeCtl{order:3;flex-basis:100%}}
-@media (max-width:480px){.wide{display:none}}
+@media (max-width:480px){.wide{display:none}
+  /* phones: give the bars room, and hide the bar and % next to the merchant category picker */
+  .row{grid-template-columns:minmax(0,40%) 1fr 72px 36px}
+  .row.catpick{grid-template-columns:minmax(0,1fr) 72px 130px} .row.catpick .track,.row.catpick .pct{display:none}
+  .mapgrid{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body class="viz-root">
@@ -118,46 +132,47 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <button data-q="12" data-i18n="q12">Last 12 mo</button><button data-q="ytd" data-i18n="qytd">This year</button><button data-q="all" data-i18n="qall">All</button>
       <select id="acct"></select>
     </span>
-    <span class="spacer"></span>
-    <button class="addBtn" type="button" data-i18n="addTop">＋ Add<span class="wide"> statement</span></button>
-    <button id="filesBtn" type="button" data-i18n="filesBtn">Files &amp; backup</button>
-    <button id="langBtn" type="button" title="Language / 语言">中文</button>
+    <span class="actions">
+      <a class="btn" href="help.html" data-i18n="helpTop">Get CSV<span class="wide"> from your bank</span></a>
+      <button class="addBtn" type="button" data-i18n="addTop">＋ Add CSV</button>
+      <button id="filesBtn" type="button" data-i18n="filesBtn">Files &amp; backup</button>
+      <button id="langBtn" type="button" title="Language / 语言">中文</button>
+    </span>
   </div>
   <input id="file" type="file" accept=".csv,text/csv" multiple hidden>
   <input id="backupFile" type="file" accept=".json,application/json" hidden>
 
   <div class="local"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    <span><span data-i18n="localIntro"><b>Everything stays on this computer.</b> Your statements are read and saved in this browser only, never uploaded. Keep a copy now and then with <b>Files &amp; backup</b>.</span>
+    <span><span id="localIntro" data-i18n="localIntro"><b>Everything stays on this computer.</b> Your files are read and saved in this browser only, never uploaded.</span>
+    <span id="localShort" data-i18n="localShort">Stored only in this browser, never uploaded.</span>
     <details class="verify"><summary data-i18n="verifySummary">Don't take our word for it</summary>
       <ul>
-        <li data-i18n="verifyOffline"><b>Go offline.</b> Once this page has loaded, turn off Wi-Fi. Adding statements, changing categories and backups all keep working, because nothing needs the internet.</li>
-        <li data-i18n="verifyNetwork"><b>Watch the network.</b> Open your browser's developer tools (F12, or ⌥⌘I on a Mac), pick the <b>Network</b> tab, then add a statement. Nothing is sent: the only requests are this page loading its own files.</li>
+        <li data-i18n="verifyOffline"><b>Go offline.</b> Once this page has loaded, turn off Wi-Fi. Adding files, changing categories and backups all keep working, because nothing needs the internet.</li>
+        <li data-i18n="verifyNetwork"><b>Watch the network.</b> Open your browser's developer tools (F12, or ⌥⌘I on a Mac), pick the <b>Network</b> tab, then add a CSV file. Nothing is sent: the only requests are this page loading its own files.</li>
         <li data-i18n="verifyCode"><b>Read the code.</b> It's all public on <a href="https://github.com/spending-app/spending">GitHub</a>, with no trackers or analytics. The page's security policy also tells your browser to block any connection to another site.</li>
       </ul></details></span></div>
   <div class="banner" id="demoBar" hidden data-i18n="demoBar">You're looking at <b>sample data</b>, kept separate from your own. <a href="./">Back to your data</a></div>
   <div class="banner warn" id="noStore" hidden data-i18n="noStore">This browser isn't letting the page save (a private window?). Anything you add disappears when you close the tab.</div>
 
   <div class="card" id="filesPanel" hidden style="margin-bottom:14px">
-    <h2 data-i18n="filesTitle">Statement files <span class="hint">· removing a file removes its transactions too</span></h2>
+    <h2 data-i18n="filesTitle">Your CSV files</h2>
     <div id="filesList" class="brk"></div>
     <div class="tablebar" style="margin:12px 0 0">
-      <a class="btn" href="help.html" data-i18n="helpLink">How to download a CSV from your bank</a>
       <button id="backupBtn" type="button" data-i18n="backupBtn">Download backup</button>
       <button class="restoreBtn" type="button" data-i18n="restoreBtn">Restore backup…</button>
-      <span class="hint" data-i18n="filesHint">Your statements and category choices live only in this browser. Keep a backup: clearing browser data erases them.</span>
+      <span class="hint" data-i18n="filesHint">Your files and category choices live only in this browser. Keep a backup: clearing browser data erases them.</span>
     </div>
   </div>
 
   <div class="card welcome" id="welcome" hidden>
-    <h1 data-i18n="welcomeTitle">See where your money goes</h1>
-    <p data-i18n="welcomeIntro">Add your bank and card statements to see your spending by month, category and merchant, plus the
-      subscriptions and bills that repeat. It looks back at what you spent; it isn't a budgeting app.</p>
+    <h2 data-i18n="welcomeTitle">See where your money goes</h2>
+    <p data-i18n="welcomeIntro">See your spending by month, category and merchant, plus the subscriptions and bills that repeat.</p>
     <ol>
       <li data-i18n="welcomeStep1">On your bank's or card's website, open your account activity and download it as a <b>CSV</b> file (look for "Download" or "Export"). <a href="help.html">Steps for Chase, Amex, Bank of America and more</a></li>
-      <li data-i18n="welcomeStep2">Drop the files on this page, or click <b>Add statement</b>. Add as many accounts as you like.</li>
+      <li data-i18n="welcomeStep2">Click <b>Add CSV</b> (or drop the files here). Add as many accounts as you like.</li>
     </ol>
     <div class="tablebar">
-      <button class="addBtn primary" type="button" data-i18n="addWelcome">＋ Add statement</button>
+      <button class="addBtn primary" type="button" data-i18n="addWelcome">＋ Add CSV</button>
       <a class="btn" id="sampleLink" href="?demo" data-i18n="sampleLink">Try it with sample data</a>
       <button class="restoreBtn" type="button" data-i18n="restoreWelcome">Restore a backup…</button>
     </div>
@@ -181,7 +196,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="card" id="recur" hidden style="margin-bottom:14px">
     <h2 id="recurTitle"></h2>
     <div style="overflow:auto"><table><thead><tr>
-      <th data-i18n="recurMerchant">Merchant</th><th data-i18n="recurCategory">Category</th><th data-i18n="recurHow">How often</th><th class="num" data-i18n="recurUsual">Usual charge</th><th class="num" data-i18n="recurYear">Per year</th><th data-i18n="recurLast">Last charged</th>
+      <th data-i18n="recurMerchant">Merchant</th><th class="wide" data-i18n="recurCategory">Category</th><th data-i18n="recurHow">How often</th><th class="num wide" data-i18n="recurUsual">Usual charge</th><th class="num" data-i18n="recurYear">Per year</th><th data-i18n="recurLast">Last charged</th>
     </tr></thead><tbody></tbody></table></div>
     <div style="text-align:center;margin-top:8px"><button id="recurMore" hidden></button></div>
   </div>
@@ -191,11 +206,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
       <h2 style="margin:0"><span data-i18n="txTitle">Transactions</span> <span class="hint" id="txCount"></span></h2>
       <span class="spacer"></span>
       <input id="search" placeholder="Search…" data-i18n-placeholder="search" size="18">
-      <label><input type="checkbox" id="scopeAll" checked> <span data-i18n="scopeAll">Category change applies to all from that merchant</span></label>
+      <label><input type="checkbox" id="scopeAll" checked> <span data-i18n="scopeAll">Apply category changes to the whole merchant</span></label>
     </div>
     <div style="overflow:auto"><table id="tx"><thead><tr>
-      <th data-k="date" data-i18n="thDate">Date</th><th data-k="merchant" data-i18n="thMerchant">Merchant</th><th data-k="description" data-i18n="thDesc">Description</th>
-      <th data-k="account" data-i18n="thAccount">Account</th><th data-k="category" data-i18n="thCategory">Category</th><th data-k="amount" class="num" data-i18n="thAmount">Amount</th>
+      <th data-k="date" data-i18n="thDate">Date</th><th data-k="merchant" data-i18n="thMerchant">Merchant</th><th data-k="description" class="wide" data-i18n="thDesc">Description</th>
+      <th data-k="account" class="wide" data-i18n="thAccount">Account</th><th data-k="category" data-i18n="thCategory">Category</th><th data-k="amount" class="num" data-i18n="thAmount">Amount</th>
     </tr></thead><tbody></tbody></table></div>
     <div style="text-align:center;margin-top:8px"><button id="more" hidden data-i18n="more">Show more</button></div>
   </div>
@@ -220,7 +235,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
   <div class="hint" data-i18n="mapHint">Spending should come out negative and money coming in positive. Files with this same layout will be read this way automatically from now on.</div>
   <div class="dlgbar"><button id="mapSkip" type="button">Skip this file</button><button id="mapOk" class="primary" type="button">Import</button></div>
 </dialog>
-<div id="tip"></div><div id="toast"></div><div id="drop" data-i18n="drop">Drop statements to import</div>
+<div id="tip"></div><div id="toast" role="status" aria-live="polite"></div><div id="drop" data-i18n="drop">Drop CSV files to add them</div>
 
 <script src="default-rules.js"></script>
 <script src="engine.js"></script>
@@ -311,6 +326,9 @@ function load(){
   DATA = Engine.compute(FILES, Engine.buildRules(DEFAULT_RULES, USER));
   const empty = !FILES.length;
   $("#welcome").hidden = !empty; $("#dash").hidden = empty; $("#rangeCtl").hidden = empty;
+  // the welcome screen has its own buttons; the full privacy note shows only there
+  document.querySelector(".actions .addBtn").hidden = $("#filesBtn").hidden = empty;
+  $(".local").classList.toggle("compact", !empty);
   const months = allMonths();
   const fill = sel => sel.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join("");
   fill($("#from")); fill($("#to"));
@@ -359,10 +377,15 @@ function render(){
   const F = flow();
   const spent = focusM.filter(F.keep).reduce((a,t) => a + F.val(t), 0);
   const periodAll = range.filter(t => !S.month || t.date.startsWith(S.month));
-  const nMonths = S.month ? 1 : Math.max(1, months.length);
+  // A month that isn't over yet would pull the average down, so it's left out of the average.
+  const now = new Date(), cur = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const partial = !S.month && months.length > 1 && months[months.length - 1] === cur;
+  const avgOf = partial ? focusM.filter(F.keep).filter(t => !t.date.startsWith(cur)).reduce((a,t) => a + F.val(t), 0) : spent;
+  const nMonths = S.month ? 1 : Math.max(1, months.length - (partial ? 1 : 0));
   $("#kSpent").textContent = fmt(spent);
   $("#kSpentL").textContent = S.month ? t(F.income ? "Income in {month}" : "Spent in {month}", {month: monthLabel(S.month)}) : t(F.income ? "Income" : "Spent");
-  $("#kAvg").textContent = fmt(spent / nMonths);
+  $("#kAvg").textContent = fmt(avgOf / nMonths);
+  $("#kAvg").parentElement.title = partial ? t("Not counting {month}, which isn't over yet", {month: monthLabel(cur)}) : "";
   $("#kIncCard").classList.toggle("click", !S.cat);
   $("#kIncCard").title = S.cat ? "" : t("Click to see where your income comes from");
   if (F.income){
@@ -403,15 +426,15 @@ function drawRecurring(){
   $("#recur").hidden = !list.length;
   if (!list.length) return;
   const active = list.filter(r => !r.ended), total = active.reduce((a, r) => a + r.yearly, 0);
-  $("#recurTitle").innerHTML = `${t("Recurring charges")} <span class="hint">· ${t("{n} active, about {total} a year", {n: active.length, total: fmt(total)})}`
-    + ` · ${t("charges that repeat on a steady schedule, from all your history")}</span>`;
+  $("#recurTitle").innerHTML = `${t("Recurring charges")} <span class="hint">· ${t("{n} active, ~{total}/yr", {n: active.length, total: fmt(total)})}`
+    + ` · ${t("based on all your history")}</span>`;
   const shown = recurAll ? list : list.slice(0, 6);
   $("#recur tbody").innerHTML = shown.map(r => `
     <tr data-m="${esc(r.merchant)}" data-c="${esc(r.category)}" class="${r.ended ? "ended" : ""}" title="${t("{count} charges since {first}. Click to see them.", {count: r.count, first: r.first})}">
     <td>${esc(r.merchant)}${r.priceUp ? `<span class="tag up" title="${t("Was {was}, last charge {now}", {was: fmt2(r.priceUp), now: fmt2(r.lastAmount)})}">${t("price up")}</span>` : ""}`
     + `${r.ended ? `<span class="tag" title="${t("No charge since {date}: maybe cancelled", {date: r.last})}">${t("stopped?")}</span>` : ""}</td>
-    <td>${esc(catLabel(r.category))}</td><td>${t(r.cadence)}</td>
-    <td class="num">${r.varies ? "~" : ""}${fmt2(r.typical)}</td><td class="num">${fmt(r.yearly)}</td><td>${r.last}</td></tr>`).join("");
+    <td class="wide">${esc(catLabel(r.category))}</td><td>${t(r.cadence)}</td>
+    <td class="num wide">${r.varies ? "~" : ""}${fmt2(r.typical)}</td><td class="num">${fmt(r.yearly)}</td><td class="date">${r.last}</td></tr>`).join("");
   const more = $("#recurMore");
   more.hidden = list.length <= 6;
   more.textContent = recurAll ? t("Show fewer") : t("Show all {n}", {n: list.length});
@@ -442,7 +465,9 @@ function drawTrend(months, txs, val){
   s += `<line x1="${pl}" x2="${W-pr}" y1="${pt+ih}" y2="${pt+ih}" stroke="var(--text-muted)"/>`;
   svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
 }
-function niceMax(v){ const p = Math.pow(10, Math.floor(Math.log10(v))); for (const k of [1,1.5,2,2.5,3,4,5,6,8,10]) if (k*p >= v) return k*p; return 10*p; }
+// Top of the chart: 4 gridlines at a round step ($250, $1.5k, $2k…), so the labels are round numbers too.
+function niceMax(v){ const q = v / 4, p = Math.pow(10, Math.floor(Math.log10(q)));
+  for (const k of [1,1.5,2,2.5,3,4,5,6,8,10]) if (k*p >= q) return 4*k*p; return 40*p; }
 function fmtShort(v){ return v >= 1000 ? "$" + (v/1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/,"") + "k" : "$" + Math.round(v); }
 
 function drawBreakdown(txs){
@@ -469,15 +494,15 @@ function drawBreakdown(txs){
 
 function drawTable(txs){
   const q = S.q.toLowerCase();
-  let rows = txs.filter(t => !q || (t.description + " " + t.merchant + " " + t.category).toLowerCase().includes(q));
+  let rows = txs.filter(t => !q || (t.description + " " + t.merchant + " " + t.category + " " + catLabel(t.category)).toLowerCase().includes(q));
   rows.sort((a,b) => { const x = a[S.sort], y = b[S.sort]; return (x < y ? -1 : x > y ? 1 : 0) * S.dir; });
   $("#txCount").textContent = `· ${rows.length.toLocaleString()}`;
   $("#tx tbody").innerHTML = rows.slice(0, S.limit).map(t => `
-    <tr><td>${t.date}</td><td>${esc(t.merchant)}</td><td class="desc" title="${esc(t.description)}">${esc(t.description)}</td>
-    <td>${esc(t.account)}</td>
+    <tr><td class="date">${t.date}</td><td>${esc(t.merchant)}</td><td class="desc wide" title="${esc(t.description)}">${esc(t.description)}</td>
+    <td class="wide">${esc(t.account)}</td>
     <td><select data-id="${t.id}" title="${esc(catInfo(t.category))}">${catOptions(t.category)}</select></td>
     <td class="num ${t.amount > 0 ? "pos" : ""}">${t.amount > 0 ? "+" : ""}${fmt2(t.amount)}</td></tr>`).join("")
-    || `<tr><td colspan="6" class="empty">${t("No transactions. Add a statement (CSV) or drop files on the page.")}</td></tr>`;
+    || `<tr><td colspan="6" class="empty">${t("No transactions. Add a CSV file or drop files on the page.")}</td></tr>`;
   $("#more").hidden = rows.length <= S.limit;
   document.querySelectorAll("#tx th").forEach(th => th.textContent = th.textContent.replace(/ [▲▼]$/,"") + (th.dataset.k === S.sort ? (S.dir > 0 ? " ▲" : " ▼") : ""));
 }
@@ -537,9 +562,10 @@ function recategorize(id, category, scope){
 async function saveMerchant(merchant, category){
   const tx = DATA.transactions.find(x => x.merchant === merchant);
   if (!tx) return;
+  const prev = structuredClone(USER);
   recategorize(tx.id, category, "merchant");
   await persist();
-  toast(t("All “{merchant}” → {category} (saved as a rule)", {merchant, category: catLabel(category)}));
+  toast(t("All “{merchant}” → {category} (saved as a rule)", {merchant, category: catLabel(category)}), prev);
   load();
 }
 $("#crumbs").addEventListener("click", e => { const a = e.target.closest("a"); if (!a) return;
@@ -574,22 +600,31 @@ $("#tx").addEventListener("change", async e => {
 });
 async function save(id, category){
   const scope = $("#scopeAll").checked ? "merchant" : "one";
+  const prev = structuredClone(USER);
   const tx = recategorize(id, category, scope);
   if (!tx) return;
   await persist();
   toast(scope === "merchant" ? t("All “{merchant}” → {category} (saved as a rule)", {merchant: tx.merchant, category: catLabel(category)})
-                             : t("Changed to {category}", {category: catLabel(category)}));
+                             : t("Changed to {category}", {category: catLabel(category)}), prev);
   load();
 }
 
 let toastT;
-function toast(msg){ const el = $("#toast"); el.textContent = msg; el.style.display = "block"; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = "none", 3500); }
+// undo: the category choices (USER) from before the change; the toast then offers to put them back
+function toast(msg, undo){
+  const el = $("#toast"); el.textContent = msg; el.style.display = "block";
+  if (undo){
+    const b = document.createElement("button"); b.type = "button"; b.textContent = t("Undo"); el.append(b);
+    b.onclick = async () => { USER = undo; await persist(); load(); toast(t("Undone")); };
+  }
+  clearTimeout(toastT); toastT = setTimeout(() => el.style.display = "none", undo ? 7000 : 3500);
+}
 document.querySelectorAll(".addBtn").forEach(b => b.onclick = () => $("#file").click());
 $("#file").onchange = e => { const fs = [...e.target.files]; e.target.value = ""; upload(fs); };
 async function upload(list){
   const msgs = [], before = new Set(DATA.transactions.map(t => t.id)), added = [];
   for (const f of list){
-    if (!/\.csv$/i.test(f.name)){ msgs.push(t("⚠ {file}: only CSV files work. Download the statement as CSV instead.", {file: f.name})); continue; }
+    if (!/\.csv$/i.test(f.name)){ msgs.push(t("⚠ {file}: only CSV files work. Download it from your bank as CSV instead.", {file: f.name})); continue; }
     const text = await f.text();
     let map = null;
     try { Engine.readCSV(text); }
@@ -602,8 +637,14 @@ async function upload(list){
         map = got.map; USER.formats[got.key] = map;
       }
     }
-    FILES = FILES.filter(x => x.name !== f.name).concat({name: f.name, text, added: Date.now(), ...(map ? {map} : {})});  // same name replaces
-    added.push(f.name);
+    // Banks often give every download the same name, so a new file never replaces one with the same name;
+    // it's kept as "name (2).csv". Transactions that appear in both are counted once.
+    const same = FILES.find(x => x.text === text);
+    if (same){ msgs.push(t("{file} was already added", {file: same.name})); continue; }
+    let name = f.name;
+    for (let k = 2; FILES.some(x => x.name === name); k++) name = f.name.replace(/(\.[^.]*)?$/, ` (${k})$1`);
+    FILES.push({name, text, added: Date.now(), ...(map ? {map} : {})});
+    added.push(name);
   }
   if (added.length){
     await persist(); load();
@@ -678,10 +719,10 @@ function renderFiles(){
   const names = FILES.map(f => f.name).sort();
   $("#filesList").innerHTML = names.length ? names.map(f => `
     <div class="row nodrill"><span class="n" title="${esc(f)}">${esc(f)}</span>
-    <span></span><span class="pct">${esc(t("{n} tx", {n: String(DATA.perFile[f] ?? 0)}))}</span>
-    <span><button data-cols="${esc(f)}" title="${t("Choose which column is the date, description and amount")}">${t("Columns…")}</button>
+    <span></span><span class="pct">${esc(t("{n} transactions", {n: (DATA.perFile[f] ?? 0).toLocaleString()}))}</span>
+    <span><button data-cols="${esc(f)}" title="${t("Choose which column is the date, description and amount")}">${t("Fix columns…")}</button>
     <button data-rm="${esc(f)}" title="${t("Remove this file and its transactions")}">✕</button></span></div>`).join("")
-    : `<div class="empty">${t("No statement files yet.")}</div>`;
+    : `<div class="empty">${t("No CSV files yet.")}</div>`;
 }
 $("#filesBtn").onclick = () => { const p = $("#filesPanel"); p.hidden = !p.hidden; if (!p.hidden) renderFiles(); };
 $("#filesList").onclick = async e => {
@@ -718,7 +759,7 @@ $("#backupFile").onchange = async e => {
     FILES = j.files.filter(x => x && typeof x.name === "string" && typeof x.text === "string")
       .map(x => { const m = cleanMap(x.map); return {name: x.name, text: x.text, added: x.added, ...(m ? {map: m} : {})}; });
     USER = {merchant_overrides: mo, transaction_overrides: to, formats: cleanFormats(j.formats)};
-    toast(t("Restored {n} statement files.", {n: FILES.length}));
+    toast(t("Restored {n} CSV files.", {n: FILES.length}));
   } else if (j && (j.merchant_overrides || j.transaction_overrides)){  // rules.json from the command-line version
     Object.assign(USER.merchant_overrides, mo); Object.assign(USER.transaction_overrides, to);
     const m = Object.keys(mo).length, o = Object.keys(to).length;

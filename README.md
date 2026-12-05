@@ -14,7 +14,7 @@ bills that repeat. It's an analyzer, not a budgeting app: there are no budgets, 
 ## Use it
 1. Open **https://spending-app.github.io/spending/**.
 2. On your bank's or card's website, download your account activity as a **CSV** file. [Steps for each bank](https://spending-app.github.io/spending/help.html) (Chase, Amex, Discover, Bank of America, Bilt and more).
-3. Drop the files onto the page (or click **Add statement**). Add as many accounts as you like.
+3. Drop the files onto the page (or click **Add CSV**). Add as many accounts as you like.
 
 Not ready to use your own data? Click **Try it with sample data**.
 

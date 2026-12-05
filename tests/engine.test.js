@@ -51,6 +51,10 @@ test("accountFromName: account names from typical export file names", () => {
   assert.equal(E.accountFromName("Apple Card Transactions Jan 01 2026 - Nov 01 2026.csv"), "Apple Card");
   assert.equal(E.accountFromName("Chase_CFU_Activity_20261120.csv"), "Chase_CFU_Activity");
   assert.equal(E.accountFromName("Amex Delta.csv"), "Amex Delta");
+  // a repeated download name, "(2)" added by the browser or by Spending, is still the same account
+  assert.equal(E.accountFromName("activity (2).csv"), "activity");
+  assert.equal(E.accountFromName("activity(1).csv"), "activity");
+  assert.equal(E.accountFromName("Chase_CFU_Activity_20261120 (3).csv"), "Chase_CFU_Activity");
 });
 
 // ---------------------------------------------------------------- readCSV: automatic detection + sign conventions
@@ -211,6 +215,14 @@ test("compute: the same charge twice in one file is kept; overlapping files are 
   // a second, overlapping export of the same account (same account name, so same IDs) adds nothing new
   const both = E.compute([{name: "amex.csv", text: twice}, {name: "amex 2.csv", text: AMEX}], rules());
   assert.equal(both.transactions.filter(t => t.account === "amex").length, 3);
+});
+
+test("compute: a second download with the same name keeps both files' transactions, counting shared ones once", () => {
+  const jan = csv(["Date,Description,Amount", "01/20/2026,NETFLIX.COM,19.18", "01/22/2026,SPOTIFY USA,11.99"]);
+  const feb = csv(["Date,Description,Amount", "01/22/2026,SPOTIFY USA,11.99", "02/20/2026,NETFLIX.COM,19.18"]);
+  const out = E.compute([{name: "activity.csv", text: jan}, {name: "activity (2).csv", text: feb}], rules());
+  assert.deepEqual(out.transactions.map(t => `${t.date} ${t.merchant} ${t.account}`).sort(),
+    ["2026-01-20 Netflix activity", "2026-01-22 Spotify activity", "2026-02-20 Netflix activity"]);
 });
 
 test("compute: one-off overrides, per-file counts, bad files reported", () => {
