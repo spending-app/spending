@@ -217,6 +217,14 @@ test("compute: the same charge twice in one file is kept; overlapping files are 
   assert.equal(both.transactions.filter(t => t.account === "amex").length, 3);
 });
 
+test("compute: a file's account name (set by the user) replaces the one from its file name", () => {
+  const amex = csv(["Date,Description,Amount", "01/20/2026,NETFLIX.COM,19.18"]);
+  const out = E.compute([{name: "activity.csv", text: amex, account: "Amex Gold"}, {name: "activity (2).csv", text: amex, account: "Amex Plat"}], rules());
+  // two cards, same charge, same file name: kept apart by their account names
+  assert.deepEqual(out.transactions.map(t => t.account).sort(), ["Amex Gold", "Amex Plat"]);
+  assert.equal(E.compute([{name: "activity.csv", text: amex, account: "  "}], rules()).transactions[0].account, "activity");
+});
+
 test("compute: a second download with the same name keeps both files' transactions, counting shared ones once", () => {
   const jan = csv(["Date,Description,Amount", "01/20/2026,NETFLIX.COM,19.18", "01/22/2026,SPOTIFY USA,11.99"]);
   const feb = csv(["Date,Description,Amount", "01/22/2026,SPOTIFY USA,11.99", "02/20/2026,NETFLIX.COM,19.18"]);

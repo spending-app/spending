@@ -389,7 +389,8 @@ const Engine = (() => {
     for (const f of [...files].sort((a, b) => a.name < b.name ? -1 : a.name > b.name ? 1 : 0)){
       let txs;
       try { txs = readCSV(f.text, f.map); } catch (e){ errors.push({file: f.name, error: e.message}); continue; }
-      const account = accountFromName(f.name), seen = {};
+      // f.account: a name the user gave this file's account (banks often reuse one file name for every card)
+      const account = (typeof f.account === "string" && f.account.trim()) || accountFromName(f.name), seen = {};
       perFile[f.name] = txs.length;
       for (const t of txs){
         const base = `${t.date}|${t.description}|${f2(t.amount)}|${account}`;
@@ -399,7 +400,7 @@ const Engine = (() => {
         seenIds.add(id);
         const merchant = merchantFor(t.description, rules);
         const over = own(rules.transaction_overrides, id);
-        transactions.push({id, ...t, account, merchant, source: f.name, overridden: over !== undefined,
+        transactions.push({id, ...t, account, merchant, source: f.name, occ: n, overridden: over !== undefined,
                            category: over !== undefined ? canon(over, rules) : categoryFor(t, merchant, rules)});
       }
     }

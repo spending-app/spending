@@ -282,7 +282,7 @@ function catOptions(current){
   return cats.map(c => `<option value="${esc(c)}" title="${esc(catInfo(c))}"${c === current ? " selected" : ""}>${esc(catLabel(c))}</option>`).join("")
     + `<option value="__new">${t("+ New category…")}</option>`;
 }
-const S = {from:null, to:null, acct:"", cat:null, merchant:null, month:null, q:"", sort:"date", dir:-1, limit:200};
+const S = {from:null, to:null, preset:"12", acct:"", cat:null, merchant:null, month:null, q:"", sort:"date", dir:-1, limit:200};
 
 // ---------- storage: statement files + the user's category choices, kept in this browser (IndexedDB)
 const PROFILE = new URLSearchParams(location.search).has("demo") ? "demo" : "main";  // sample data never mixes with yours
@@ -332,10 +332,15 @@ function load(){
   const months = allMonths();
   const fill = sel => sel.innerHTML = months.map(m => `<option value="${m}">${monthLabel(m)}</option>`).join("");
   fill($("#from")); fill($("#to"));
-  if (!S.from || !months.includes(S.from)) quick("12", false);
+  // a preset range (Last 12 mo / This year / All) follows the data as files come and go; a hand-picked one is kept if it still fits
+  if (S.preset || !months.includes(S.from) || !months.includes(S.to)){
+    const focused = S.month; quick(S.preset || "12", false);
+    if (focused && focused >= S.from && focused <= S.to) S.month = focused;  // e.g. after a category change
+  }
   $("#from").value = S.from; $("#to").value = S.to;
   const accts = [...new Set(DATA.transactions.map(t => t.account))].sort();
   $("#acct").innerHTML = `<option value="">${t("All accounts")}</option>` + accts.map(a => `<option>${esc(a)}</option>`).join("");
+  if (!accts.includes(S.acct)) S.acct = "";
   $("#acct").value = S.acct;
   render();
 }
@@ -354,7 +359,7 @@ function quick(q, rerender=true){
   if (q === "all") S.from = ms[0];
   else if (q === "ytd") S.from = ms.find(m => m.startsWith(S.to.slice(0,4))) || ms[0];
   else S.from = ms[Math.max(0, ms.length-12)];
-  S.month = null;
+  S.month = null; S.preset = q;
   document.querySelectorAll("[data-q]").forEach(b => b.classList.toggle("on", b.dataset.q === q));
   if (rerender){ $("#from").value = S.from; $("#to").value = S.to; render(); }
 }
@@ -574,7 +579,7 @@ $("#crumbs").addEventListener("click", e => { const a = e.target.closest("a"); i
   render(); });
 $("#from").onchange = e => { S.from = e.target.value; if (S.to < S.from) S.to = S.from, $("#to").value = S.to; S.month = null; clearQ(); render(); };
 $("#to").onchange = e => { S.to = e.target.value; if (S.from > S.to) S.from = S.to, $("#from").value = S.from; S.month = null; clearQ(); render(); };
-function clearQ(){ document.querySelectorAll("[data-q]").forEach(b => b.classList.remove("on")); }
+function clearQ(){ S.preset = null; document.querySelectorAll("[data-q]").forEach(b => b.classList.remove("on")); }
 document.querySelectorAll("[data-q]").forEach(b => b.onclick = () => quick(b.dataset.q));
 $("#acct").onchange = e => { S.acct = e.target.value; render(); };
 $("#search").oninput = e => { S.q = e.target.value; drawTable(currentFocus()); };
@@ -718,16 +723,43 @@ function askMap(name, text, start, editing){
 }
 
 function renderFiles(){
-  const names = FILES.map(f => f.name).sort();
+  const names = FILES.map(f => f.name).sort(), alias = f => (FILES.find(x => x.name === f) || {}).account;
   $("#filesList").innerHTML = names.length ? names.map(f => `
-    <div class="row nodrill"><span class="n" title="${esc(f)}">${esc(f)}</span>
+    <div class="row nodrill"><span class="n" title="${esc(f)}">${alias(f) ? `<b>${esc(alias(f))}</b> <span class="hint">· ${esc(f)}</span>` : esc(f)}</span>
     <span></span><span class="pct">${esc(t("{n} transactions", {n: (DATA.perFile[f] ?? 0).toLocaleString()}))}</span>
-    <span><button data-cols="${esc(f)}" title="${t("Choose which column is the date, description and amount")}">${t("Fix columns…")}</button>
+    <span><button data-ren="${esc(f)}" title="${t("Name this account. The file itself isn't changed.")}">${t("Rename…")}</button>
+    <button data-cols="${esc(f)}" title="${t("Choose which column is the date, description and amount")}">${t("Fix columns…")}</button>
     <button data-rm="${esc(f)}" title="${t("Remove this file and its transactions")}">✕</button></span></div>`).join("")
     : `<div class="empty">${t("No CSV files yet.")}</div>`;
 }
+// The account name is part of each transaction's ID, so renaming moves one-off category choices to the new IDs.
+async function renameFile(name, value){
+  const file = FILES.find(x => x.name === name); if (!file) return;
+  const alias = value.trim().slice(0, 60), key = x => `${x.date}|${x.description}|${x.amount}|${x.occ}`;
+  const before = DATA.transactions.filter(x => x.source === name);
+  if (!alias || alias === Engine.accountFromName(name)) delete file.account; else file.account = alias;
+  load();
+  const now = new Map(DATA.transactions.filter(x => x.source === name).map(x => [key(x), x.id]));
+  for (const tx of before){
+    const cat = own(USER.transaction_overrides, tx.id) ? USER.transaction_overrides[tx.id] : undefined, id = now.get(key(tx));
+    if (cat === undefined || !id || id === tx.id) continue;
+    USER.transaction_overrides[id] = cat; delete USER.transaction_overrides[tx.id];
+  }
+  await persist(); load(); renderFiles();
+  toast(t("“{file}” is now shown as {name}", {file: name, name: file.account || Engine.accountFromName(name)}));
+}
 $("#filesBtn").onclick = () => { const p = $("#filesPanel"); p.hidden = !p.hidden; if (!p.hidden) renderFiles(); };
 $("#filesList").onclick = async e => {
+  const r = e.target.dataset.ren;
+  if (r){  // inline name box in place of the file name; Enter saves, Esc cancels, empty goes back to the default
+    const cell = e.target.closest(".row").querySelector(".n"), file = FILES.find(x => x.name === r); if (!file) return;
+    const inp = document.createElement("input");
+    inp.value = file.account || Engine.accountFromName(r); inp.placeholder = t("Account name, Enter"); inp.maxLength = 60;
+    cell.replaceChildren(inp); inp.focus(); inp.select();
+    inp.onkeydown = ev => { if (ev.key === "Enter") renameFile(r, inp.value); if (ev.key === "Escape") renderFiles(); };
+    inp.onblur = () => setTimeout(() => { if (document.contains(inp)) renderFiles(); }, 150);
+    return;
+  }
   const c = e.target.dataset.cols;
   if (c){
     const file = FILES.find(x => x.name === c); if (!file) return;
@@ -759,7 +791,8 @@ $("#backupFile").onchange = async e => {
   if (j && Array.isArray(j.files)){  // full backup from this page
     if (FILES.length && !confirm(t("Replace everything here with the backup \"{file}\"?", {file: f.name}))) return;
     FILES = j.files.filter(x => x && typeof x.name === "string" && typeof x.text === "string")
-      .map(x => { const m = cleanMap(x.map); return {name: x.name, text: x.text, added: x.added, ...(m ? {map: m} : {})}; });
+      .map(x => { const m = cleanMap(x.map), a = typeof x.account === "string" ? x.account.trim().slice(0, 60) : "";
+        return {name: x.name, text: x.text, added: x.added, ...(m ? {map: m} : {}), ...(a ? {account: a} : {})}; });
     USER = {merchant_overrides: mo, transaction_overrides: to, formats: cleanFormats(j.formats)};
     toast(t("Restored {n} CSV files.", {n: FILES.length}));
   } else if (j && (j.merchant_overrides || j.transaction_overrides)){  // rules.json from the command-line version
